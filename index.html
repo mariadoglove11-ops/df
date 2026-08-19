@@ -1,0 +1,99 @@
+# game/script.rpy
+
+# Объявляем переменные в начале игры
+default score = 0
+default current_question = 1
+
+# Инициализация изображений (замените пути на свои файлы)
+image ironman neutral = "images/ironman_neutral.png"
+image ironman happy = "images/ironman_happy.png"
+image ironman angry = "images/ironman_angry.png"
+image bg lab = "images/stark_lab_bg.jpg"
+
+label start:
+    scene bg lab with fade
+    show ironman neutral at center with dissolve
+    
+    "Железный Человек" "Системы онлайн. Приветствую, стажёр! Давай проверим твои лингвистические модули."
+    
+    # Вопрос 1
+    "Железный Человек" "Анализирую текст: {i}«Его голос был тихим шепотом ветра»{/i}. Какое средство выразительности использовано?"
+    
+    menu question_1:
+        "Метафора":
+            $ score += 10
+            show ironman happy with hpunch
+            "Железный Человек" "Верно! Скрытое сравнение без слов 'как', 'словно'. Отличная работа!"
+            jump question_2
+            
+        "Эпитет":
+            show ironman angry with vpunch
+            "Железный Человек" "Ошибка! Эпитет — это образное определение (например, 'золотой голос'). Попробуй ещё раз."
+            jump question_1_retry
+            
+        "Литота":
+            show ironman angry with vpunch
+            "Железный Человек" "Неверно! Литота — это художественное преуменьшение. Джарвис, дай ему подсказку!"
+            jump question_1_retry
+
+label question_1_retry:
+    "Железный Человек" "Подсказка: Голос не просто 'тихий', он уподоблен шепоту ветра. Что это?"
+    menu:
+        "Метафора":
+            $ score += 5  # Меньше баллов за повторную попытку
+            show ironman happy with dissolve
+            "Железный Человек" "Теперь верно! Записываю результат."
+            jump question_2
+        "Эпитет":
+            show ironman angry with shake
+            "Железный Человек" "Снова мимо! Ладно, идём дальше, но тебе стоит повторить теорию."
+            jump question_2
+        "Литота":
+            show ironman angry with shake
+            "Железный Человек" "Опять ошибка. Система фиксирует низкий уровень подготовки."
+            jump question_2
+
+label question_2:
+    hide ironman
+    show ironman neutral at center with dissolve
+    "Железный Человек" "Следующий вызов. Фраза: {i}«Мороз и солнце; день чудесный!»{/i} (А.С. Пушкин). Что здесь 'чудесный'?"
+    
+    menu question_2_menu:
+        "Метафора":
+            show ironman angry with vpunch
+            "Железный Человек" "Нет, здесь нет переноса значения. Это прямая характеристика дня."
+            jump question_2_retry
+        "Эпитет":
+            $ score += 10
+            show ironman happy with hpunch
+            "Железный Человек" "Именно! Образное, эмоциональное определение. Ты прогрессируешь!"
+            jump end_demo
+        "Литота":
+            show ironman angry with vpunch
+            "Железный Человек" "Преуменьшения тут нет. День действительно чудесный!"
+            jump question_2_retry
+
+label question_2_retry:
+    "Железный Человек" "Подумай: это слово выделяет признак предмета на фоне других. Как оно называется?"
+    menu:
+        "Метафора":
+            jump end_demo
+        "Эпитет":
+            $ score += 5
+            show ironman happy with dissolve
+            "Железный Человек" "Верно! Запоминай: эпитеты делают текст ярче."
+            jump end_demo
+        "Литота":
+            jump end_demo
+
+label end_demo:
+    scene bg lab
+    show ironman happy at center with dissolve
+    "Железный Человек" "Демонстрация завершена! Твой результат: [score] баллов."
+    
+    if score >= 20:
+        "Железный Человек" "Впечатляет! Ты готов к работе в лаборатории."
+    else:
+        "Железный Человек" "Требуется дополнительное обучение. Не расстраивайся, даже я ошибался... иногда."
+        
+    return
